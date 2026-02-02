@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>POOKIE QUEST: RPG FINALE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+/* Pixel-Perfect Settings */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Press Start 2P', cursive;
+  background: #000;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* Root Colors */
+:root {
+  --sky-light: #87ceeb;
+  --sky-dark: #ffd1dc;
+  --grass: #4cd964;
+  --p-skin: #ffdbac;
+  --p-hair: #4d2d18;
+  --j-hair: #ff69b4;
+  --p-clothes: #2980b9;
+  --j-clothes: #8e44ad;
+  --ghost-color: #ffffff;
+  --black: #000000;
+  --white: #ffffff;
+  --yellow: #ffff00;
+  --shadow: #333333;
+}
+
+/* Stage with optimized compositing */
+#stage {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(var(--sky-light), var(--sky-dark));
+  overflow: hidden;
+  transition: 1s;
+  animation: skyShift 20s ease-in-out infinite alternate;
+  transform: translateZ(0);
+  will-change: background, transform;
+  backface-visibility: hidden;
+  perspective: 1000;
+}
+
+@keyframes skyShift {
+  0% { background: linear-gradient(var(--sky-light), var(--sky-dark)); }
+  50% { background: linear-gradient(#a2d2ff, #ffe0f0); }
+  100% { background: linear-gradient(var(--sky-light), var(--sky-dark)); }
+}
+
+/* Floor */
+.floor {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 35vh;
+  min-height: 120px;
+  background: var(--grass);
+  border-top: 4px solid var(--black);
+  z-index: 5;
+  transform: translateZ(0);
+}
+
+/* Clouds - simplified for mobile */
+.cloud {
+  position: absolute;
+  background: var(--white);
+  width: 80px;
+  height: 40px;
+  border-radius: 0;
+  opacity: 0.9;
+  animation: drift 35s linear infinite;
+  transform: translateZ(0);
+  will-change: transform;
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+
+.cloud::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 10px;
+  width: 60px;
+  height: 30px;
+  background: var(--white);
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+
+@keyframes drift {
+  from { transform: translateX(-80px); }
+  to { transform: translateX(calc(100vw + 80px)); }
+}
+
+/* Birds */
+.bird {
+  position: absolute;
+  font-size: 16px;
+  animation: fly 20s linear infinite;
+  text-shadow: 1px 1px 0 var(--black);
+  transform: translateZ(0);
+  will-change: transform;
+  z-index: 2;
+}
+
+@keyframes fly {
+  0% { transform: translateX(-50px) translateY(0px); }
+  50% { transform: translateX(calc(50vw - 25px)) translateY(-15px); }
+  100% { transform: translateX(calc(100vw + 50px)) translateY(0px); }
+}
+
+/* Trees */
+.tree {
+  position: absolute;
+  bottom: 35vh;
+  width: 16px;
+  height: 80px;
+  background: #5d4037;
+  border: 2px solid var(--black);
+  z-index: 4;
+  transform: translateZ(0);
+}
+
+.tree::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: -30px;
+  width: 60px;
+  height: 60px;
+  background: #2e7d32;
+  border: 2px solid var(--black);
+}
+
+.tree::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: -10px;
+  width: 30px;
+  height: 30px;
+  background: #2e7d32;
+  border: 2px solid var(--black);
+}
+
+/* Falling Leaves */
+.leaf {
+  position: absolute;
+  font-size: 12px;
+  text-shadow: 1px 1px 0 var(--black);
+  animation: fall 8s linear infinite;
+  z-index: 3;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-50px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(100vh + 50px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* RPG Characters */
+.sprite {
+  position: absolute;
+  width: 64px;
+  height: 96px;
+  bottom: 35vh;
+  z-index: 10;
+  animation: idleBounce 1.5s ease-in-out infinite alternate;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+@keyframes idleBounce {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Pookie Character */
+#p-spr { left: 15%; }
+
+.p-hair {
+  position: absolute;
+  top: -4px;
+  left: 12px;
+  width: 40px;
+  height: 24px;
+  background: var(--p-hair);
+  border: 2px solid var(--black);
+}
+
+.p-head {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  background: var(--p-skin);
+  border: 2px solid var(--black);
+  z-index: 2;
+}
+
+.p-eyes {
+  position: absolute;
+  top: 22px;
+  left: 18px;
+  display: flex;
+  gap: 4px;
+}
+
+.p-eye {
+  width: 8px;
+  height: 8px;
+  background: var(--black);
+}
+
+.p-mouth {
+  position: absolute;
+  top: 36px;
+  left: 24px;
+  width: 8px;
+  height: 2px;
+  background: var(--black);
+}
+
+.p-body {
+  position: absolute;
+  top: 52px;
+  left: 8px;
+  width: 48px;
+  height: 44px;
+  background: var(--p-clothes);
+  border: 2px solid var(--black);
+}
+
+/* Juri Character */
+#j-spr { right: 15%; }
+
+.j-hair {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  width: 48px;
+  height: 64px;
+  background: var(--j-hair);
+  border: 2px solid var(--black);
+  z-index: 1;
+}
+
+.j-head {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  background: var(--p-skin);
+  border: 2px solid var(--black);
+  z-index: 2;
+}
+
+.j-eyes {
+  position: absolute;
+  top: 22px;
+  left: 18px;
+  display: flex;
+  gap: 4px;
+}
+
+.j-eye {
+  width: 8px;
+  height: 8px;
+  background: var(--black);
+}
+
+.j-mouth {
+  position: absolute;
+  top: 36px;
+  left: 24px;
+  width: 8px;
+  height: 2px;
+  background: var(--black);
+}
+
+.j-body {
+  position: absolute;
+  top: 52px;
+  left: 8px;
+  width: 48px;
+  height: 44px;
+  background: var(--j-clothes);
+  border: 2px solid var(--black);
+}
+
+/* Ghost */
+#ghost {
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 48px;
+  color: var(--ghost-color);
+  opacity: 0;
+  z-index: 15;
+  transition: 0.5s;
+  text-shadow: 
+    2px 0 0 var(--black),
+    -2px 0 0 var(--black),
+    0 2px 0 var(--black),
+    0 -2px 0 var(--black),
+    2px 2px 0 var(--black),
+    -2px -2px 0 var(--black),
+    2px -2px 0 var(--black),
+    -2px 2px 0 var(--black);
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+/* RESPONSIVE UI SYSTEM */
+#ui {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96vw;
+  max-width: 600px;
+  background: var(--white);
+  border: 4px solid var(--black);
+  padding: clamp(8px, 2vw, 16px);
+  z-index: 100;
+  box-shadow: 6px 6px 0 var(--shadow);
+  transform: translateZ(0) translateX(-50%);
+  transition: all 0.3s ease;
+}
+
+/* Dynamic positioning for different screen sizes */
+@media (max-height: 600px) {
+  /* Short screens (mobile landscape, some tablets) */
+  #ui {
+    bottom: 5px;
+    padding: 6px;
+  }
+}
+
+@media (min-height: 601px) and (max-height: 800px) {
+  /* Medium screens */
+  #ui {
+    bottom: 15px;
+  }
+}
+
+@media (min-height: 801px) {
+  /* Tall screens (PC, tablets in portrait) */
+  #ui {
+    bottom: 20px;
+  }
+}
+
+/* Message text - responsive scaling */
+.msg {
+  color: var(--black);
+  line-height: 1.5;
+  letter-spacing: 0;
+  word-spacing: -1px;
+  min-height: 60px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* Button grid system */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(6px, 1.5vh, 12px);
+  margin-top: clamp(8px, 2vh, 12px);
+}
+
+/* Buttons - touch-friendly on mobile */
+button {
+  font-family: 'Press Start 2P', cursive;
+  border: 3px solid var(--black);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.1s;
+  transform: translateZ(0);
+  box-shadow: 3px 3px 0 var(--shadow);
+  display: block;
+  width: 100%;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+/* Hover states only for non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+  button:hover {
+    background: var(--yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--shadow);
+  }
+  
+  button:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--shadow);
+  }
+}
+
+/* Touch devices get active state only */
+button:active {
+  background: var(--yellow);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+
+button:focus {
+  outline: none;
+  background: var(--yellow);
+}
+
+/* Shake effect */
+.shake {
+  animation: shakeWorld 0.1s infinite;
+  transform: translateZ(0);
+}
+
+@keyframes shakeWorld {
+  0% { transform: translate(2px, 2px); }
+  50% { transform: translate(-2px, -2px); }
+  100% { transform: translate(2px, 2px); }
+}
+
+/* Boot Screen */
+#boot-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--black);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transform: translateZ(0);
+}
+
+.loading-bar {
+  width: min(200px, 80vw);
+  height: 16px;
+  border: 2px solid var(--white);
+  margin-top: 20px;
+  background: var(--black);
+}
+
+#fill {
+  width: 0%;
+  height: 100%;
+  background: #FF2D55;
+  transition: width 0.1s;
+  border-right: 2px solid var(--black);
+}
+
+/* Hearts for rain */
+.heart {
+  position: fixed;
+  font-size: 20px;
+  text-shadow: 1px 1px 0 var(--black);
+  z-index: 50;
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ========== RESPONSIVE MEDIA QUERIES ========== */
+
+/* Mobile Phones (portrait and small screens) */
+@media (max-width: 480px) {
+  .sprite {
+    width: 48px;
+    height: 72px;
+    bottom: 35vh;
+  }
+  
+  #p-spr { left: 5%; }
+  #j-spr { right: 5%; }
+  
+  .p-head, .j-head {
+    width: 32px;
+    height: 32px;
+    top: 8px;
+    left: 8px;
+  }
+  
+  .p-body, .j-body {
+    width: 36px;
+    height: 36px;
+    top: 40px;
+    left: 6px;
+  }
+  
+  .p-eyes, .j-eyes {
+    top: 16px;
+    left: 12px;
+  }
+  
+  .p-eye, .j-eye {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .p-mouth, .j-mouth {
+    top: 26px;
+    left: 18px;
+  }
+  
+  #ghost {
+    font-size: 32px;
+  }
+  
+  .tree {
+    width: 12px;
+    height: 60px;
+  }
+  
+  .tree::after {
+    width: 45px;
+    height: 45px;
+    top: -30px;
+    left: -22px;
+  }
+  
+  .cloud {
+    width: 60px;
+    height: 30px;
+  }
+  
+  .cloud::before {
+    width: 45px;
+    height: 22px;
+  }
+  
+  .msg {
+    font-size: 7px;
+    min-height: 50px;
+    line-height: 1.4;
+  }
+  
+  button {
+    font-size: 6px;
+    padding: 12px 6px;
+    min-height: 44px; /* Minimum touch target size */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Mobile Phones (landscape) */
+@media (max-width: 896px) and (orientation: landscape) {
+  .sprite {
+    width: 56px;
+    height: 84px;
+  }
+  
+  #p-spr { left: 10%; }
+  #j-spr { right: 10%; }
+  
+  #ui {
+    width: 94vw;
+    bottom: 5px;
+    padding: 8px;
+  }
+  
+  .msg {
+    font-size: 8px;
+    min-height: 40px;
+    line-height: 1.3;
+  }
+  
+  button {
+    font-size: 7px;
+    padding: 10px 6px;
+    min-height: 40px;
+  }
+  
+  .floor {
+    height: 40vh;
+  }
+  
+  .tree {
+    bottom: 40vh;
+  }
+  
+  .sprite {
+    bottom: 40vh;
+  }
+}
+
+/* Tablets and larger phones */
+@media (min-width: 481px) and (max-width: 768px) {
+  .sprite {
+    width: 56px;
+    height: 84px;
+  }
+  
+  .p-head, .j-head {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .p-body, .j-body {
+    width: 42px;
+    height: 42px;
+  }
+  
+  .msg {
+    font-size: 8px;
+  }
+  
+  button {
+    font-size: 7px;
+    padding: 10px 8px;
+  }
+}
+
+/* iPads and Tablets */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .msg {
+    font-size: 9px;
+  }
+  
+  button {
+    font-size: 8px;
+    padding: 12px 10px;
+  }
+}
+
+/* Desktop and large screens */
+@media (min-width: 1025px) {
+  .msg {
+    font-size: 10px;
+    min-height: 70px;
+  }
+  
+  button {
+    font-size: 9px;
+    padding: 14px 12px;
+  }
+  
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  button[style*="grid-column: span 2"] {
+    grid-column: span 2;
+  }
+}
+
+/* Ultra-wide screens */
+@media (min-width: 1600px) {
+  #ui {
+    max-width: 800px;
+  }
+  
+  .msg {
+    font-size: 12px;
+  }
+  
+  button {
+    font-size: 10px;
+    padding: 16px 14px;
+  }
+}
+
+/* Very small screens (like old iPods) */
+@media (max-width: 320px) {
+  .msg {
+    font-size: 6px;
+    min-height: 40px;
+  }
+  
+  button {
+    font-size: 5px;
+    padding: 10px 4px;
+    min-height: 36px;
+  }
+  
+  #p-spr { left: 2%; }
+  #j-spr { right: 2%; }
+  
+  .sprite {
+    width: 40px;
+    height: 60px;
+  }
+}
+
+/* High DPI screens */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  * {
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Prevent text selection */
+* {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Allow text selection only for messages */
+.msg {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+</style>
+</head>
+<body>
+
+<!-- Boot -->
+<div id="boot-screen">
+  <div style="font-size: clamp(6px, 2vw, 10px); color: white; text-align: center; padding: 0 10px;">BOOTING POOKIE_RPG_v6...</div>
+  <div class="loading-bar"><div id="fill"></div></div>
+</div>
+
+<div id="stage">
+  <div class="floor"></div>
+
+  <!-- Clouds -->
+  <div class="cloud" style="top:10%; animation-delay:0s;"></div>
+  <div class="cloud" style="top:25%; animation-delay:-15s;"></div>
+
+  <!-- Birds -->
+  <div class="bird" style="top:20%; left:0;">🕊️</div>
+  <div class="bird" style="top:30%; left:-10%;">🕊️</div>
+
+  <!-- Trees -->
+  <div class="tree" style="left:10%;"></div>
+  <div class="tree" style="right:10%;"></div>
+
+  <!-- Falling Leaves -->
+  <div class="leaf" style="left:15%; animation-delay:0s;">🍂</div>
+  <div class="leaf" style="left:30%; animation-delay:2s;">🍁</div>
+  <div class="leaf" style="left:50%; animation-delay:4s;">🍂</div>
+  <div class="leaf" style="left:70%; animation-delay:6s;">🍁</div>
+
+  <!-- Ghost -->
+  <div id="ghost">👻</div>
+
+  <!-- Characters -->
+  <div class="sprite" id="p-spr">
+    <div class="p-hair"></div>
+    <div class="p-head">
+      <div class="p-eyes">
+        <div class="p-eye"></div>
+        <div class="p-eye"></div>
+      </div>
+      <div class="p-mouth"></div>
+    </div>
+    <div class="p-body"></div>
+  </div>
+  <div class="sprite" id="j-spr">
+    <div class="j-hair"></div>
+    <div class="j-head">
+      <div class="j-eyes">
+        <div class="j-eye"></div>
+        <div class="j-eye"></div>
+      </div>
+      <div class="j-mouth"></div>
+    </div>
+    <div class="j-body"></div>
+  </div>
+
+  <!-- UI -->
+  <div id="ui">
+    <div class="msg" id="msg-box">POOKIE: "Look Juri! I found the Legendary Yams!"</div>
+    <div class="grid" id="btn-box">
+      <button onclick="bossBattle()" style="grid-column: span 1;">▶ APPROACH YAMS</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Cache DOM elements
+const msg = document.getElementById('msg-box');
+const btns = document.getElementById('btn-box');
+const ps = document.getElementById('p-spr');
+const js = document.getElementById('j-spr');
+const st = document.getElementById('stage');
+const ghost = document.getElementById('ghost');
+let heartInterval = null;
+
+// Detect touch device
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+// Boot loader
+let b = 0;
+const loader = setInterval(() => {
+  b = Math.min(b + 5, 100);
+  document.getElementById('fill').style.width = b + "%";
+  if (b >= 100) {
+    clearInterval(loader);
+    setTimeout(() => {
+      document.getElementById('boot-screen').style.display = 'none';
+      // Adjust UI for screen size on load
+      adjustUILayout();
+    }, 200);
+  }
+}, 30);
+
+// Adjust UI layout based on screen size
+function adjustUILayout() {
+  const ui = document.getElementById('ui');
+  const screenWidth = window.innerWidth;
+  const screenHeight = window.innerHeight;
+  
+  // Adjust button grid for different screen sizes
+  if (screenWidth >= 1025) {
+    // Desktop - 2 column grid
+    btns.style.gridTemplateColumns = '1fr 1fr';
+  } else {
+    // Mobile/Tablet - 1 column grid
+    btns.style.gridTemplateColumns = '1fr';
+  }
+  
+  // Adjust font sizes dynamically
+  if (screenWidth <= 320) {
+    // Very small screens
+    msg.style.fontSize = '6px';
+    document.querySelectorAll('button').forEach(btn => {
+      btn.style.fontSize = '5px';
+    });
+  } else if (screenWidth <= 480) {
+    // Mobile phones
+    msg.style.fontSize = '7px';
+    document.querySelectorAll('button').forEach(btn => {
+      btn.style.fontSize = '6px';
+    });
+  }
+  
+  // Adjust character positions for small screens
+  if (screenWidth <= 480) {
+    ps.style.left = '5%';
+    js.style.right = '5%';
+  } else {
+    ps.style.left = '15%';
+    js.style.right = '15%';
+  }
+}
+
+// UI helper function
+function setUI(text, buttons) {
+  msg.innerHTML = text;
+  btns.innerHTML = buttons;
+  // Re-adjust layout after updating UI
+  adjustUILayout();
+  // Force reflow for smooth transition
+  void msg.offsetWidth;
+}
+
+// Boss battle
+function bossBattle() {
+  st.style.background = "linear-gradient(#4b79a1, #283e51)";
+  ghost.style.opacity = "1";
+  ghost.style.top = "20vh";
+  setUI("EVIL GHOST: 'YOUR LOVE ENDS HERE!'",
+    `<button onclick="fight()" style="grid-column: span 1;">▶ POOKIE: PROTECT JURI!</button>`);
+}
+
+function fight() {
+  setUI("POOKIE: 'NOT A CHANCE!'", "");
+  ps.style.left = "40%";
+  st.classList.add('shake');
+  
+  setTimeout(() => {
+    st.classList.remove('shake');
+    ghost.style.top = "-500px";
+    ghost.style.opacity = "0";
+    st.style.background = "linear-gradient(#ff7f50, #ffc0cb)";
+    ps.style.left = window.innerWidth <= 480 ? "5%" : "15%";
+    setUI("POOKIE: 'I saved it. Juri... I have a question.'",
+      `<button onclick="askQuestion()" style="grid-column: span 1;">▶ TALK TO POOKIE</button>`);
+  }, 1000);
+}
+
+function askQuestion() {
+  setUI("POOKIE: 'Juri... will you be my Valentine?'",
+    `<button onclick="rebootSystem()">NO</button><button onclick="rebootSystem()">NO</button>`);
+}
+
+function rebootSystem() {
+  st.style.filter = "grayscale(1)";
+  setUI("POOKIE: 'Wait... no? Error! Rebooting Meadow...'",
+    `<button onclick="finalPhase()" style="grid-column: span 1;">▶ REBOOT REALITY</button>`);
+}
+
+function finalPhase() {
+  st.style.filter = "none";
+  st.style.background = "linear-gradient(var(--sky-light), var(--sky-dark))";
+  renderFinalButtons(false);
+}
+
+function renderFinalButtons(isHovered) {
+  if (isHovered && !isTouchDevice) {
+    // Move the "NO" button only on non-touch devices
+    const noBtn = document.getElementById('no-btn');
+    if (noBtn) {
+      const leftPos = Math.floor(Math.random() * 70) + 10;
+      const topPos = Math.floor(Math.random() * 70) + 10;
+      noBtn.style.left = `${leftPos}vw`;
+      noBtn.style.top = `${topPos}vh`;
+    }
+    return;
+  }
+  
+  // Initial render
+  msg.innerHTML = "POOKIE: 'Let's try that again! Will you be my Valentine?'";
+  const leftPos = Math.floor(Math.random() * 70) + 10;
+  const topPos = Math.floor(Math.random() * 70) + 10;
+  
+  // For touch devices, make the NO button easier to tap
+  const noButtonStyle = isTouchDevice ? 
+    'position:fixed; left:10vw; top:10vh; width:80px; height:80px; font-size:12px; z-index:101;' :
+    `position:fixed; left:${leftPos}vw; top:${topPos}vh;`;
+  
+  btns.innerHTML = `
+    <button onclick="kiss()">▶ YES</button>
+    <button id="no-btn" ${!isTouchDevice ? 'onmouseover="renderFinalButtons(true)"' : ''} 
+            style="${noButtonStyle}">NO</button>
+  `;
+}
+
+function kiss() {
+  ps.style.left = "38%";
+  js.style.right = "38%";
+  
+  // Clear any existing heart intervals
+  if (heartInterval) {
+    clearInterval(heartInterval);
+    heartInterval = null;
+  }
+  
+  setTimeout(() => {
+    setUI("POOKIE: 'YES! I am now the luckiest boyfriend ever!' <br><br> *They share a sweet kiss!*",
+      `<button onclick="location.reload()" style="grid-column: span 1;">❤ LOVE FOREVER ❤</button>`);
+    rainHearts();
+  }, 600);
+}
+
+function rainHearts() {
+  let hearts = [];
+  
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = Math.random() > 0.5 ? "🪻" : "💖";
+    heart.style.left = Math.floor(Math.random() * 95) + 'vw';
+    heart.style.top = '100vh';
+    
+    document.body.appendChild(heart);
+    hearts.push(heart);
+    
+    // Simple animation for performance
+    const duration = 3000 + Math.random() * 2000;
+    const startTime = Date.now();
+    
+    function animate() {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      heart.style.transform = `translateY(${-100 * progress}vh)`;
+      
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        if (heart.parentNode) {
+          heart.parentNode.removeChild(heart);
+          const index = hearts.indexOf(heart);
+          if (index > -1) hearts.splice(index, 1);
+        }
+      }
+    }
+    
+    requestAnimationFrame(animate);
+  }
+  
+  heartInterval = setInterval(createHeart, 150);
+  
+  // Create initial batch of hearts
+  for (let i = 0; i < 5; i++) {
+    setTimeout(createHeart, i * 300);
+  }
+}
+
+// Handle window resize
+let resizeTimeout;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(() => {
+    adjustUILayout();
+  }, 250);
+});
+
+// Handle orientation change
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    adjustUILayout();
+  }, 300);
+});
+
+// Clean up on page unload
+window.addEventListener('beforeunload', () => {
+  if (heartInterval) {
+    clearInterval(heartInterval);
+  }
+});
+
+// Prevent context menu on long press
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// Initialize on load
+window.addEventListener('load', adjustUILayout);
+</script>
+</body>
+</html>
